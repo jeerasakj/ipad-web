@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GuyDspEQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b0e12">
+<title>GuyDspEQ</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e12;--panel:#1a2028;--panel2:#262e38;--line:#59636e;--text:#e8eef5;--dim:#8b96a3;--teal:#4fe0d0;--coral:#ff6b5e;--amber:#ffb84a;--green:#4bea85;--red:#ff4545}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:6px;background:var(--bg);color:var(--text);font:14px/1.3 system-ui,"Leelawadee UI","Sukhumvit Set",Thonburi,sans-serif;overflow:hidden;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));user-select:none;-webkit-user-select:none}
+button{font:inherit;color:var(--text);background:linear-gradient(#414b57,#262d36);border:1px solid #07090c;border-radius:8px;padding:0 12px;min-height:40px;cursor:pointer;white-space:nowrap;box-shadow:inset 0 1px #ffffff22}
+button:hover{filter:brightness(1.15)}
+button:focus-visible,.track:focus-visible,li:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+button.on{background:linear-gradient(#2f6f69,#1d3f3d);color:#c9fff7}
+button.amber.on{background:linear-gradient(#8a6a2e,#4a3a1c);color:#ffe2ab}
+.panel{background:linear-gradient(var(--panel2),var(--panel));border:2px solid var(--line);border-radius:10px}
+header{display:flex;gap:6px;align-items:stretch;height:54px;flex:none}
+.brand{display:flex;align-items:center;gap:8px;padding:0 14px;font-size:22px;font-weight:700;color:var(--teal);text-shadow:0 0 10px #4fe0d066}
+.brand small{font-size:12px;color:var(--amber)}
+#spectrum{flex:1;min-width:0;width:100%;height:100%;background:#05070a;border:2px solid var(--line);border-radius:10px}
+#presets{display:flex;gap:4px;overflow-x:auto;flex:none;scrollbar-width:thin;padding-bottom:2px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+#desk{flex:1;min-height:240px;display:flex;gap:4px}
+#strips{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+#pinned{display:flex;gap:4px;flex:none}
+.strip{flex:1 0 56px;max-width:90px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 2px;touch-action:pan-x}
+#pinned .strip{width:72px;flex:none}
+.name{font-weight:700;font-size:13px;white-space:nowrap}
+.sub{font-size:10px;color:var(--dim);white-space:nowrap}
+.body{flex:1;min-height:0;width:100%;display:flex;justify-content:center;gap:7px;padding:8px 0}
+.led{width:7px;height:100%;background:repeating-linear-gradient(to top,#121a19 0 4px,transparent 4px 6px);position:relative;border-radius:2px;overflow:hidden}
+.led i{position:absolute;inset:0;background:repeating-linear-gradient(to top,var(--c) 0 4px,transparent 4px 6px);clip-path:inset(100% 0 0 0)}
+.led.hot i{background:repeating-linear-gradient(to top,transparent 0 4px,var(--panel) 4px 6px),linear-gradient(to top,var(--green) 0 74%,var(--amber) 74% 91%,var(--red) 91%)}
+.track{width:30px;height:100%;position:relative;cursor:ns-resize;touch-action:pan-x}
+.track::before{content:"";position:absolute;left:12px;width:6px;top:0;bottom:0;background:#030406;border:1px solid var(--line);border-radius:4px}
+.mark{position:absolute;left:0;right:0;height:2px;background:var(--amber);opacity:.7;margin-top:-1px}
+.mark.red{background:var(--red);opacity:1}
+.cap{position:absolute;left:1px;width:28px;height:32px;margin-top:-16px;border-radius:5px;background:linear-gradient(#aeb8c2,#4b535c);border:1px solid #07090c;box-shadow:0 4px 6px #0009}
+.cap::after{content:"";position:absolute;left:2px;right:2px;top:14px;height:2px;background:#fff}
+.value{font-size:12px;font-weight:700;background:#0b0f15;border-radius:5px;padding:3px 0;width:calc(100% - 6px);text-align:center;white-space:nowrap}
+.strip.off{opacity:.45}
+#tools{display:flex;gap:4px;flex:none;flex-wrap:wrap}
+#tools button{flex:1;min-width:92px}
+#player{height:38%;min-height:220px;display:flex;flex-direction:column;gap:5px;padding:6px;flex:none}
+#player .bar{display:flex;gap:4px;flex-wrap:wrap}
+#player .bar button{flex:1;font-size:13px;padding:0 6px}
+#list{flex:1;min-height:40px;overflow-y:auto;list-style:none;border-radius:6px;background:#05070a}
+#list li{display:flex;align-items:center;gap:8px;padding:0 4px 0 10px;min-height:40px;cursor:pointer}
+#list li:nth-child(even){background:#ffffff0d}
+#list li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list li.link{color:var(--coral)}
+#list li.current{background:#4fe0d033;color:var(--teal);font-weight:700}
+#list li button{min-height:32px;background:none;border:0;box-shadow:none;color:var(--dim);padding:0 10px}
+#empty{color:var(--dim);text-align:center;padding:18px 10px}
+#now{color:var(--teal);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.transport{display:flex;gap:4px;align-items:center}
+.transport button{min-width:48px}
+#seek{flex:1;min-width:40px;accent-color:var(--teal);height:32px}
+#time{font-size:12px;color:var(--dim);min-width:84px;text-align:center}
+dialog{margin:auto;width:min(440px,92vw);background:var(--panel2);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:16px}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:18px;margin-bottom:8px}
+dialog p{margin-bottom:10px;white-space:pre-line}
+dialog input{width:100%;font:inherit;padding:10px;margin-bottom:8px;border-radius:6px;border:1px solid var(--line);background:#05070a;color:var(--text);user-select:text;-webkit-user-select:text}
+dialog .row{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000e;padding:8px 16px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .2s;max-width:92vw;text-align:center}
+#toast.show{opacity:1}
+@media (min-width:1000px) and (orientation:landscape){
+  main{flex-direction:row}
+  .left{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  #player{height:auto;width:min(360px,30%)}
+}
+.left{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+@media (max-height:520px){
+  header{height:42px}.brand{font-size:17px}
+  button{min-height:34px}
+  main{flex-direction:row}
+  #player{height:auto;width:300px;min-height:0}
+  #desk{min-height:0}
+  .sub{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand panel">GuyDspEQ <small>WEB</small></div>
+  <canvas id="spectrum" aria-hidden="true"></canvas>
+  <button id="power" class="on">DSP ON</button>
+</header>
+<nav id="presets" aria-label="แนวเพลง"></nav>
+<main>
+  <div class="left">
+    <div id="desk">
+      <div id="strips"></div>
+      <div id="pinned"></div>
+    </div>
+    <div id="tools">
+      <button id="head" class="on">HEAD กันแตก</button>
+      <button id="comp" class="amber">COMP: OFF</button>
+      <button id="reset">คืนค่าเดิม</button>
+    </div>
+  </div>
+  <section id="player" class="panel" aria-label="รายการเพลง">
+    <div class="bar">
+      <button id="addFiles">＋ เพลง MP3</button>
+      <button id="addFolder">📂 โฟลเดอร์</button>
+      <button id="addLink">▶ YouTube</button>
+      <button id="clear">ล้าง</button>
+    </div>
+    <ul id="list"></ul>
+    <div id="now">ยังไม่ได้เล่นเพลง</div>
+    <div class="transport">
+      <button id="prev" aria-label="เพลงก่อน">⏮</button>
+      <button id="play" aria-label="เล่นหรือหยุด">⏯</button>
+      <button id="next" aria-label="เพลงถัดไป">⏭</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="ตำแหน่งเพลง">
+      <span id="time">-:--</span>
+    </div>
+    <div class="transport">
+      <button id="shuffle" class="amber" style="flex:1">สุ่มเพลง</button>
+      <button id="repeat" style="flex:1">วน: ทั้งหมด</button>
+    </div>
+  </section>
+</main>
+<input id="files" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus" multiple hidden>
+<input id="folder" type="file" webkitdirectory multiple hidden>
+<dialog id="ask"><h2></h2><p></p><div class="fields"></div><div class="row"><button value="no"></button><button value="yes" class="on"></button></div></dialog>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const PRESETS = [{"name":"Flat","thai":"เสียงเดิม","curve":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Bluetooth Speaker","thai":"ลำโพงบลูทูธ","curve":[3.0,5.0,3.0,0.0,-1.0,0.0,1.0,2.0,3.0,3.0],"sub":0,"punch":2.0,"subsonic":40.0,"comp":"OFF"},{"name":"Car AUX","thai":"รถยนต์ / สาย AUX","curve":[5.0,4.0,1.0,-1.0,-1.0,0.0,1.0,2.0,3.0,4.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Earphone","thai":"หูฟัง","curve":[4.0,3.0,1.0,0.0,0.0,0.0,1.0,-1.0,2.0,3.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Mor Lam","thai":"หมอลำ","curve":[5.0,5.0,3.0,0.0,0.0,2.0,3.0,4.0,3.0,2.0],"sub":0,"punch":2.0,"subsonic":10,"comp":"GENTLE"},{"name":"Tight Bass","thai":"เบสแน่น","curve":[3.0,6.0,5.0,-1.0,-2.0,0.0,0.0,1.0,1.0,1.0],"sub":0,"punch":4.0,"subsonic":30.0,"comp":"PUNCHY"},{"name":"Acoustic","thai":"อะคูสติก","curve":[1.0,2.0,2.0,1.0,0.0,1.0,2.0,3.0,4.0,3.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Sam Cha","thai":"สามช่า / รถแห่","curve":[7.0,8.0,5.0,1.0,-2.0,0.0,2.0,4.0,5.0,4.0],"sub":3.0,"punch":4.0,"subsonic":10,"comp":"PUNCHY"},{"name":"Luk Krung","thai":"ลูกกรุง","curve":[2.0,3.0,3.0,2.0,1.0,2.0,2.0,1.0,0.0,-1.0],"sub":0,"punch":0,"subsonic":10,"comp":"GENTLE"},{"name":"Ballad","thai":"เพลงช้า อกหัก","curve":[1.0,2.0,2.0,1.0,1.0,2.0,3.0,2.0,2.0,1.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Reggae Ska","thai":"เร้กเก้ / สกา","curve":[4.0,5.0,3.0,0.0,-2.0,0.0,2.0,3.0,2.0,2.0],"sub":0,"punch":2.0,"subsonic":10,"comp":"OFF"},{"name":"Metal","thai":"เมทัล","curve":[4.0,4.0,3.0,0.0,-3.0,-2.0,1.0,4.0,5.0,4.0],"sub":0,"punch":0,"subsonic":10,"comp":"PUNCHY"},{"name":"Luk Thung","thai":"ลูกทุ่ง","curve":[4.0,4.0,2.0,0.0,1.0,3.0,3.0,2.0,2.0,2.0],"sub":0,"punch":0,"subsonic":10,"comp":"GENTLE"},{"name":"Mor Lam Sing","thai":"หมอลำซิ่ง","curve":[7.0,7.0,4.0,0.0,-1.0,0.0,2.0,4.0,4.0,3.0],"sub":0,"punch":3.0,"subsonic":10,"comp":"PUNCHY"},{"name":"Phleng Phuea Chiwit","thai":"เพื่อชีวิต","curve":[3.0,2.0,1.0,1.0,2.0,2.0,3.0,3.0,2.0,1.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Bass Boost","thai":"เพิ่มเบส","curve":[6.0,5.0,4.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0],"sub":0,"punch":3.0,"subsonic":10,"comp":"OFF"},{"name":"Deep Sub","thai":"ซับลึก","curve":[7.0,5.0,2.0,-1.0,-2.0,-1.0,0.0,1.0,1.0,1.0],"sub":5.0,"punch":0,"subsonic":22.0,"comp":"OFF"},{"name":"Vocal Clear","thai":"เสียงร้องชัด","curve":[-3.0,-2.0,-1.0,1.0,3.0,5.0,5.0,3.0,1.0,-1.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Rock","thai":"ร็อก","curve":[5.0,4.0,2.0,-1.0,-2.0,-1.0,2.0,4.0,5.0,5.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Pop","thai":"ป๊อป","curve":[-1.0,0.0,2.0,4.0,5.0,3.0,1.0,0.0,-1.0,-1.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"EDM","thai":"อีดีเอ็ม","curve":[6.0,5.0,2.0,0.0,-2.0,0.0,1.0,3.0,5.0,5.0],"sub":3.0,"punch":0,"subsonic":10,"comp":"PUNCHY"},{"name":"Hip-Hop","thai":"ฮิปฮอป","curve":[6.0,6.0,3.0,1.0,-1.0,-1.0,1.0,0.0,2.0,3.0],"sub":3.0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Jazz","thai":"แจ๊ส","curve":[4.0,3.0,1.0,2.0,-2.0,-2.0,0.0,1.0,3.0,4.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Classical","thai":"คลาสสิก","curve":[4.0,3.0,2.0,1.0,-1.0,-1.0,0.0,2.0,3.0,4.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Movie","thai":"ดูหนัง","curve":[5.0,4.0,1.0,0.0,0.0,2.0,3.0,3.0,2.0,2.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Game","thai":"เล่นเกม","curve":[2.0,2.0,0.0,-1.0,0.0,2.0,4.0,4.0,3.0,1.0],"sub":0,"punch":0,"subsonic":10,"comp":"OFF"},{"name":"Podcast","thai":"พูดคุย / ข่าว","curve":[-6.0,-4.0,-1.0,1.0,3.0,4.0,4.0,2.0,0.0,-2.0],"sub":0,"punch":0,"subsonic":10,"comp":"GENTLE"},{"name":"Night","thai":"กลางคืน เสียงไม่โดด","curve":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-1.0,-2.0],"sub":0,"punch":0,"subsonic":10,"comp":"NIGHT"}];
+const BANDS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+// threshold, ratio, attack, release
+const COMP = {OFF:[0,1,.003,.25], GENTLE:[-24,2,.02,.15], PUNCHY:[-22,3,.03,.12], NIGHT:[-36,5,.01,.25], LOUD:[-28,4,.012,.1]};
+const MAX_BOOST = 300, BOOST_ASK = 3;
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const amp = db => Math.pow(10, db / 20);
+
+/* ---------- settings ---------- */
+const state = {power:true, head:true, preamp:0, eq:Array(10).fill(0), punch:0, sub:0, treble:0, subsonic:10, comp:"OFF",
+  volume:80, preset:"Flat", shuffle:false, repeat:0, mainBoost:1, master:1};
+const SAVED = ["power","head","preamp","eq","punch","sub","treble","subsonic","comp","volume","preset","shuffle","repeat"];
+try {
+  const old = JSON.parse(localStorage.getItem("guydspeq") || "{}");
+  for (const k of SAVED) if (typeof old[k] === typeof state[k]) state[k] = old[k];
+} catch (e) { /* a private window may refuse storage */ }
+function save() {
+  try { localStorage.setItem("guydspeq", JSON.stringify(Object.fromEntries(SAVED.map(k => [k, state[k]])))); } catch (e) {}
+}
+
+/* ---------- DSP ---------- */
+function buildChain(ctx) {
+  const filter = (type, f, q) => {
+    const b = ctx.createBiquadFilter();
+    b.type = type; b.frequency.value = f; if (q) b.Q.value = q;
+    return b;
+  };
+  const n = {
+    input: ctx.createGain(), low: filter("highpass", 5, .707), bands: BANDS.map(f => filter("peaking", f, 1.41)),
+    punch: filter("peaking", 90, .9), sub: filter("lowshelf", 55), treble: filter("highshelf", 5000),
+    comp: ctx.createDynamicsCompressor(), out: ctx.createGain(), limit: ctx.createDynamicsCompressor(), clip: ctx.createWaveShaper()
+  };
+  n.clip.curve = new Float32Array([-1, 0, 1]); // nothing ever leaves above full scale
+  [n.input, n.low, ...n.bands, n.punch, n.sub, n.treble, n.comp, n.out, n.limit, n.clip]
+    .reduce((a, b) => (a.connect(b), b));
+  return n;
+}
+function eqPeakDb(n) {
+  const freqs = Float32Array.from({length: 96}, (_, i) => 20 * Math.pow(1000, i / 95));
+  const mag = new Float32Array(96), phase = new Float32Array(96), total = new Float32Array(96).fill(1);
+  for (const f of [...n.bands, n.punch, n.sub, n.treble]) {
+    f.getFrequencyResponse(freqs, mag, phase);
+    for (let i = 0; i < 96; i++) total[i] *= mag[i];
+  }
+  return 20 * Math.log10(Math.max(...total));
+}
+function setComp(node, threshold, ratio, attack, release) {
+  node.threshold.value = threshold; node.ratio.value = ratio; node.knee.value = 0;
+  node.attack.value = attack; node.release.value = release;
+}
+function applyChain(n, s) {
+  const on = s.power;
+  n.bands.forEach((b, i) => b.gain.value = on ? s.eq[i] : 0);
+  n.punch.gain.value = on ? s.punch : 0;
+  n.sub.gain.value = on ? s.sub : 0;
+  n.treble.gain.value = on ? s.treble : 0;
+  n.low.frequency.value = on && s.subsonic > 10.5 ? s.subsonic : 5;
+  const headroom = on && s.head ? -Math.max(0, eqPeakDb(n)) : 0;
+  n.input.gain.value = on ? amp(s.preamp + headroom) : 1;
+  setComp(n.comp, ...COMP[on ? s.comp : "OFF"]);
+  const boost = on ? Math.min(MAX_BOOST, s.mainBoost * s.master) : 1;
+  const volume = Math.pow(clamp(s.volume, 0, 100) / 100, 2);
+  n.out.gain.value = volume * boost;
+  if (on) setComp(n.limit, -1, 20, .001, .08); else setComp(n.limit, 0, 1, .003, .25);
+}
+
+/* ---------- audio ---------- */
+let ctx = null, chain = null, analyser = null;
+const audio = new Audio();
+audio.preload = "auto";
+function ensureAudio() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    // iPad: play even when the silent switch is on.
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    chain = buildChain(ctx);
+    ctx.createMediaElementSource(audio).connect(chain.input);
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = .6;
+    chain.clip.connect(analyser).connect(ctx.destination);
+    applyChain(chain, state);
+  }
+  if (ctx.state !== "running") ctx.resume();
+}
+function apply() {
+  if (chain) applyChain(chain, state);
+  save();
+  render();
+}
+
+/* ---------- boost ---------- */
+const percentOf = pos => pos <= 1 ? pos * 100 : 100 + (pos - 1) * 400;   // MAIN travel: 0..1.5
+const positionOf = pct => pct <= 100 ? pct / 100 : 1 + (pct - 100) / 400;
+let boostAccepted = false, pendingBoost = null;
+/* MAIN and MASTER multiply; past 3 times together the risk has to be accepted first. */
+function setBoost(key, wanted) {
+  const other = key === "master" ? state.mainBoost : state.master;
+  const allowed = boostAccepted ? wanted : Math.min(wanted, Math.max(1, BOOST_ASK / other));
+  if (wanted > 1.01) state.power = true;
+  state[key] = allowed;
+  if (wanted > allowed + .01) pendingBoost = {key, wanted};
+}
+async function askPendingBoost() {
+  if (!pendingBoost) return;
+  const {key, wanted} = pendingBoost;
+  pendingBoost = null;
+  const yes = await ask("เร่งเกิน 3 เท่า?",
+    "เครื่องมีเพดานเสียง เร่งเลยจุดหนึ่งจะไม่ดังขึ้นอีก มีแต่เสียงอัดแน่นและแตก\n\nอาจทำให้หูเสียถาวร โดยเฉพาะเมื่อใช้หูฟัง และอาจทำให้ลำโพงพัง\n\nลดเสียงเครื่องลงก่อนลอง",
+    "ยอมรับความเสี่ยง", "อยู่ที่ 3 เท่า");
+  if (yes) { boostAccepted = true; state[key] = wanted; apply(); }
+}
+
+/* ---------- faders ---------- */
+const db = v => (v > 0 ? "+" : "") + v.toFixed(1);
+const hz = f => f >= 1000 ? f / 1000 + "k" : String(f);
+const FADERS = [
+  {title:"PREAMP", sub:"dB", min:-12, max:12, def:0, fmt:db, get:() => state.preamp, set:v => state.preamp = v},
+  ...BANDS.map((f, i) => ({title:hz(f), sub:"Hz", min:-12, max:12, def:0, fmt:db, band:[f / 1.41, f * 1.41],
+    get:() => state.eq[i], set:v => { state.eq[i] = v; state.preset = "Custom"; }})),
+  {title:"BASS", sub:"90 Hz", min:0, max:12, def:0, fmt:db, band:[40, 160], get:() => state.punch, set:v => state.punch = v},
+  {title:"SUB", sub:"55 Hz", min:0, max:15, def:0, fmt:db, band:[20, 80], get:() => state.sub, set:v => state.sub = v},
+  {title:"TREBLE", sub:"5 kHz", min:-12, max:12, def:0, fmt:db, band:[5000, 20000], get:() => state.treble, set:v => state.treble = v},
+  {title:"MASTER", sub:"x1–x300", pinned:true, min:0, max:Math.log10(MAX_BOOST), def:0, step:.05,
+    fmt:v => { const x = Math.pow(10, v); return "x" + (x < 9.95 ? x.toFixed(1) : Math.round(x)); },
+    get:() => Math.log10(state.master), set:v => setBoost("master", Math.pow(10, v))},
+  {title:"MAIN", sub:"0–300%", pinned:true, min:0, max:1.5, def:.8, step:.025, redMark:1,
+    fmt:v => Math.round(percentOf(v)) + "%",
+    get:() => positionOf(state.mainBoost > 1 ? state.mainBoost * 100 : state.volume),
+    set:v => {
+      const pct = percentOf(v);
+      state.volume = Math.min(100, pct);
+      if (pct > 100.5) setBoost("mainBoost", pct / 100); else state.mainBoost = 1;
+    }}
+];
+function makeStrip(f) {
+  const el = document.createElement("div");
+  el.className = "strip panel";
+  el.innerHTML = '<div class="name"></div><div class="sub"></div><div class="body"><div class="led hot"><i></i></div>' +
+    '<div class="track" tabindex="0" role="slider"><div class="mark"></div><div class="cap"></div></div></div><div class="value"></div>';
+  el.querySelector(".name").textContent = f.title;
+  el.querySelector(".sub").textContent = f.sub;
+  const track = el.querySelector(".track"), cap = el.querySelector(".cap"), mark = el.querySelector(".mark");
+  const ratio = v => (v - f.min) / (f.max - f.min);
+  mark.style.top = (1 - ratio(f.redMark ?? f.def)) * 100 + "%";
+  if (f.redMark !== undefined) mark.classList.add("red");
+  track.setAttribute("aria-label", f.title);
+  f.led = el.querySelector(".led i");
+  f.draw = () => {
+    const v = f.get();
+    cap.style.top = (1 - ratio(v)) * 100 + "%";
+    el.querySelector(".value").textContent = f.fmt(v);
+    track.setAttribute("aria-valuetext", f.fmt(v));
+    el.classList.toggle("off", !state.power && f.title !== "MAIN");
+  };
+  const change = v => { f.set(clamp(v, f.min, f.max)); apply(); };
+  let start = null, lastTap = 0;
+  el.addEventListener("pointerdown", e => {
+    start = {y:e.clientY, x:e.clientX, v:f.get(), moved:false};
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", e => {
+    if (!start) return;
+    if (!start.moved && Math.abs(e.clientY - start.y) < 4) return;
+    start.moved = true;
+    change(start.v + (start.y - e.clientY) / track.clientHeight * (f.max - f.min));
+  });
+  el.addEventListener("pointerup", e => {
+    if (start && !start.moved) {
+      if (e.timeStamp - lastTap < 350) { change(f.def); lastTap = 0; } else lastTap = e.timeStamp;
+    }
+    start = null;
+    askPendingBoost();
+  });
+  el.addEventListener("pointercancel", () => start = null);
+  el.addEventListener("wheel", e => {
+    e.preventDefault();
+    change(f.get() - Math.sign(e.deltaY) * (f.step ?? .5));
+    askPendingBoost();
+  }, {passive:false});
+  track.addEventListener("keydown", e => {
+    const d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1}[e.key];
+    if (!d) return;
+    e.preventDefault();
+    change(f.get() + d * (f.step ?? .5));
+    askPendingBoost();
+  });
+  $(f.pinned ? "pinned" : "strips").appendChild(el);
+}
+FADERS.forEach(makeStrip);
+
+/* ---------- presets ---------- */
+function applyPreset(p) {
+  state.eq = [...p.curve];
+  state.punch = p.punch; state.sub = p.sub; state.treble = 0; state.subsonic = p.subsonic;
+  state.comp = p.comp; state.preset = p.name; state.power = true;
+  apply();
+}
+for (const p of PRESETS) {
+  const b = document.createElement("button");
+  b.className = "amber";
+  b.textContent = p.thai;
+  b.dataset.name = p.name;
+  b.onclick = () => applyPreset(p);
+  $("presets").appendChild(b);
+}
+
+function render() {
+  FADERS.forEach(f => f.draw());
+  for (const b of $("presets").children) b.classList.toggle("on", b.dataset.name === state.preset);
+  $("power").textContent = state.power ? "DSP ON" : "DSP OFF";
+  $("power").classList.toggle("on", state.power);
+  $("head").classList.toggle("on", state.head);
+  $("comp").textContent = "COMP: " + state.comp;
+  $("comp").classList.toggle("on", state.comp !== "OFF");
+  $("shuffle").classList.toggle("on", state.shuffle);
+  $("repeat").textContent = ["วน: ทั้งหมด", "วน: เพลงเดียว", "ไม่วน"][state.repeat];
+}
+$("power").onclick = () => { state.power = !state.power; if (!state.power) state.mainBoost = 1; apply(); };
+$("head").onclick = () => { state.head = !state.head; apply(); };
+$("comp").onclick = () => { const k = Object.keys(COMP); state.comp = k[(k.indexOf(state.comp) + 1) % k.length]; apply(); };
+$("reset").onclick = () => { state.preamp = 0; state.master = 1; state.mainBoost = 1; applyPreset(PRESETS.find(p => p.name === "Flat")); };
+
+/* ---------- dialogs ---------- */
+function ask(title, text, yes, no, fields) {
+  const d = $("ask");
+  if (d.open) return Promise.resolve(false);
+  d.querySelector("h2").textContent = title;
+  d.querySelector("p").textContent = text;
+  d.querySelector(".fields").replaceChildren(...(fields || []));
+  const [bNo, bYes] = d.querySelectorAll(".row button");
+  bNo.textContent = no; bYes.textContent = yes;
+  return new Promise(done => {
+    const finish = ok => { d.close(); done(ok); };
+    bNo.onclick = () => finish(false);
+    bYes.onclick = () => finish(true);
+    d.oncancel = () => done(false);
+    d.onkeydown = e => { if (e.key === "Enter" && e.target.tagName === "INPUT") finish(true); };
+    d.showModal();
+  });
+}
+let toastTimer = 0;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
+}
+
+/* ---------- playlist (kept in the browser, songs included) ---------- */
+let tracks = [], current = -1, url = null;
+let dbPromise = null;
+function database() {
+  return dbPromise ??= new Promise((ok, fail) => {
+    const r = indexedDB.open("guydspeq", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("tracks", {keyPath:"id", autoIncrement:true});
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => fail(r.error);
+  });
+}
+async function store(run) {
+  const base = await database();
+  return new Promise((ok, fail) => {
+    const t = base.transaction("tracks", "readwrite");
+    const request = run(t.objectStore("tracks"));
+    t.oncomplete = () => ok(request.result);
+    t.onerror = t.onabort = () => fail(t.error);
+  });
+}
+async function addTracks(list) {
+  let kept = true;
+  for (const item of list) {
+    if (tracks.some(t => t.name === item.name && t.size === item.size && t.url === item.url)) continue;
+    try { item.id = await store(s => s.add({...item})); }
+    catch (e) { item.id = -Date.now() - tracks.length; kept = false; }
+    tracks.push(item);
+  }
+  renderList();
+  if (!kept) toast("พื้นที่เบราว์เซอร์ไม่พอ เพลงบางส่วนจะหายเมื่อปิดหน้านี้");
+}
+const isAudio = f => f.type.startsWith("audio/") || /\.(mp3|m4a|aac|flac|wav|ogg|opus)$/i.test(f.name);
+async function addFiles(files) {
+  const songs = [...files].filter(isAudio)
+    .sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, undefined, {numeric:true, sensitivity:"base"}));
+  const before = tracks.length;
+  await addTracks(songs.map(f => ({name:f.name, size:f.size, blob:f})));
+  toast(tracks.length > before ? "เพิ่ม " + (tracks.length - before) + " เพลงแล้ว" : "ไม่พบเพลงใหม่");
+}
+async function removeTrack(i) {
+  const [gone] = tracks.splice(i, 1);
+  if (i === current) { stop(); current = -1; } else if (i < current) current--;
+  renderList();
+  try { await store(s => s.delete(gone.id)); } catch (e) {}
+}
+function renderList() {
+  const list = $("list");
+  list.replaceChildren();
+  tracks.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.tabIndex = 0;
+    li.className = (t.url ? "link " : "") + (i === current ? "current" : "");
+    const name = document.createElement("span");
+    name.textContent = (i === current ? "▶" : i + 1 + ".") + "  " + (t.url ? "YouTube · " : "") + t.name;
+    const x = document.createElement("button");
+    x.textContent = "✕";
+    x.setAttribute("aria-label", "เอา " + t.name + " ออกจากรายการ");
+    x.onclick = e => { e.stopPropagation(); removeTrack(i); };
+    li.onclick = () => t.url ? openLink(t.url) : playAt(i);
+    li.onkeydown = e => { if (e.key === "Enter" && e.target === li) li.onclick(); };
+    li.append(name, x);
+    list.appendChild(li);
+  });
+  if (!tracks.length) {
+    const li = document.createElement("div");
+    li.id = "empty";
+    li.textContent = "ยังไม่มีเพลง · กด ＋ เพลง MP3 หรือลากไฟล์มาวางที่นี่";
+    list.appendChild(li);
+  }
+}
+
+/* ---------- player ---------- */
+function playAt(i) {
+  const t = tracks[i];
+  if (!t || t.url) return;
+  ensureAudio();
+  if (url) URL.revokeObjectURL(url);
+  url = URL.createObjectURL(t.blob);
+  current = i;
+  audio.src = url;
+  audio.play().catch(() => toast("เล่นไฟล์นี้ไม่ได้: " + t.name));
+  $("now").textContent = t.name;
+  if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title:t.name, artist:"GuyDspEQ"});
+  renderList();
+}
+function stop() {
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+  $("now").textContent = "ยังไม่ได้เล่นเพลง";
+  $("time").textContent = "-:--";
+  $("seek").value = 0;
+}
+/* The next song (links are passed over); -1 when there is none. */
+function neighbour(from, step, wrap) {
+  let i = from;
+  for (let n = 0; n < tracks.length; n++) {
+    i += step;
+    if (i < 0 || i >= tracks.length) {
+      if (!wrap) return -1;
+      i = step > 0 ? 0 : tracks.length - 1;
+    }
+    if (!tracks[i].url) return i;
+  }
+  return -1;
+}
+function randomSong() {
+  const others = tracks.map((t, i) => i).filter(i => i !== current && !tracks[i].url);
+  return others.length ? others[Math.floor(Math.random() * others.length)] : current;
+}
+const next = () => playAt(state.shuffle ? randomSong() : neighbour(current, 1, true));
+const previous = () => {
+  if (audio.currentTime > 3) audio.currentTime = 0;
+  else playAt(neighbour(current < 0 ? 0 : current, -1, true));
+};
+function toggle() {
+  if (current < 0) { playAt(neighbour(-1, 1, false)); return; }
+  ensureAudio();
+  if (audio.paused) audio.play(); else audio.pause();
+}
+audio.addEventListener("ended", () => {
+  if (state.repeat === 1) { audio.currentTime = 0; audio.play(); return; }
+  const i = state.shuffle ? randomSong() : neighbour(current, 1, state.repeat !== 2);
+  if (i >= 0) playAt(i);
+});
+const clock = s => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "-:--";
+let seeking = false;
+audio.addEventListener("timeupdate", () => {
+  if (!seeking && audio.duration) $("seek").value = audio.currentTime / audio.duration * 1000;
+  $("time").textContent = clock(audio.currentTime) + " / " + clock(audio.duration);
+});
+audio.addEventListener("play", () => $("play").classList.add("on"));
+audio.addEventListener("pause", () => $("play").classList.remove("on"));
+$("seek").oninput = () => seeking = true;
+$("seek").onchange = () => { if (audio.duration) audio.currentTime = $("seek").value / 1000 * audio.duration; seeking = false; };
+$("play").onclick = toggle;
+$("next").onclick = next;
+$("prev").onclick = previous;
+$("shuffle").onclick = () => { state.shuffle = !state.shuffle; apply(); };
+$("repeat").onclick = () => { state.repeat = (state.repeat + 1) % 3; apply(); };
+if (navigator.mediaSession) {
+  const on = (name, run) => { try { navigator.mediaSession.setActionHandler(name, run); } catch (e) {} };
+  on("play", toggle); on("pause", toggle); on("nexttrack", next); on("previoustrack", previous);
+}
+
+/* ---------- adding music ---------- */
+$("addFiles").onclick = () => $("files").click();
+// iPad and iPhone browsers cannot pick a folder.
+const iOS = /iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (iOS || !("webkitdirectory" in $("folder"))) $("addFolder").hidden = true;
+$("addFolder").onclick = () => $("folder").click();
+for (const id of ["files", "folder"]) $(id).onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", e => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+$("clear").onclick = async () => {
+  if (!tracks.length || !await ask("ล้างรายการเพลง?", "ไฟล์เพลงในเครื่องไม่ถูกลบ", "ล้าง", "ยกเลิก")) return;
+  stop();
+  tracks = []; current = -1;
+  renderList();
+  try { await store(s => s.clear()); } catch (e) {}
+};
+function youtubeLink(text) {
+  const m = /(?<![\w.-])(https?:\/\/)?((www|m|music)\.)?(youtube\.com|youtu\.be)\/\S+/i.exec(text);
+  return m ? "https://" + m[0].replace(/^https?:\/\//i, "") : null;
+}
+function openLink(link) {
+  audio.pause();
+  window.open(link, "_blank", "noopener");
+}
+$("addLink").onclick = async () => {
+  const link = document.createElement("input"), name = document.createElement("input");
+  link.placeholder = "วางลิงก์ YouTube หรือพิมพ์ชื่อเพลง";
+  name.placeholder = "ชื่อที่จะแสดงในรายการ (ไม่ใส่ก็ได้)";
+  if (!await ask("YouTube", "เปิดในแท็บใหม่ เสียงของ YouTube ไม่ผ่าน EQ ของเวอร์ชันเว็บ", "เปิด", "ยกเลิก", [link, name])) return;
+  const text = link.value.trim();
+  if (!text) return;
+  const found = youtubeLink(text);
+  // Open first: a browser only allows a new tab straight from the tap.
+  openLink(found || "https://www.youtube.com/results?search_query=" + encodeURIComponent(text));
+  if (found) addTracks([{name:name.value.trim() || found.slice(8), url:found}]);
+};
+addEventListener("keydown", e => {
+  if (e.code === "Space" && !/INPUT|BUTTON/.test(e.target.tagName) && !$("ask").open) { e.preventDefault(); toggle(); }
+});
+
+/* ---------- meters ---------- */
+const canvas = $("spectrum"), pen = canvas.getContext("2d");
+let bins = null, wave = null;
+function frame() {
+  requestAnimationFrame(frame);
+  const w = canvas.clientWidth * devicePixelRatio | 0, h = canvas.clientHeight * devicePixelRatio | 0;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  pen.clearRect(0, 0, w, h);
+  const live = analyser && !audio.paused;
+  if (!live) { for (const f of FADERS) f.led.style.clipPath = "inset(100% 0 0 0)"; return; }
+  bins ??= new Uint8Array(analyser.frequencyBinCount);
+  wave ??= new Float32Array(analyser.fftSize);
+  analyser.getByteFrequencyData(bins);
+  analyser.getFloatTimeDomainData(wave);
+  const level = (from, to) => {
+    const per = ctx.sampleRate / analyser.fftSize;
+    let max = 0;
+    for (let i = Math.max(1, from / per | 0); i <= Math.min(bins.length - 1, to / per | 0); i++) max = Math.max(max, bins[i]);
+    return max / 255;
+  };
+  let peak = 0;
+  for (const v of wave) peak = Math.max(peak, Math.abs(v));
+  const loud = clamp((20 * Math.log10(peak + 1e-6) + 60) / 60, 0, 1);
+  for (const f of FADERS) f.led.style.clipPath = `inset(${(1 - (f.band ? level(...f.band) : loud)) * 100}% 0 0 0)`;
+  const count = 48, step = w / count;
+  for (let i = 0; i < count; i++) {
+    const v = level(30 * Math.pow(600, i / count), 30 * Math.pow(600, (i + 1) / count));
+    pen.fillStyle = `hsl(${180 + i * 3} 90% 60%)`;
+    pen.fillRect(i * step + 1, h - Math.max(2, v * v * h), step - 2, Math.max(2, v * v * h));
+  }
+}
+
+render();
+renderList();
+store(s => s.getAll()).then(all => { tracks = all.concat(tracks.filter(t => !all.some(a => a.id === t.id))); renderList(); }).catch(() => {});
+requestAnimationFrame(frame);
+// Installed from a web address it also works offline and as a full screen app.
+if (location.protocol.startsWith("http")) {
+  for (const [rel, href] of [["manifest", "manifest.webmanifest"], ["apple-touch-icon", "icon-180.png"]]) {
+    const l = document.createElement("link");
+    l.rel = rel; l.href = href;
+    document.head.appendChild(l);
+  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+window.GuyDsp = {state, buildChain, applyChain, addFiles, FADERS};
+</script>
+</body>
+</html>
